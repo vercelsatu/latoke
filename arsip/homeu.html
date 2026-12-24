@@ -1,5 +1,80 @@
-<html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+}
+
+body {
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    background: linear-gradient(135deg, #0f172a, #2563eb);
+    color: white;
+    text-align: center;
+}
+
+h1 {
+    font-size: 42px;
+    margin-bottom: 30px;
+}
+
+button {
+    padding: 14px 40px;
+    font-size: 18px;
+    border: none;
+    border-radius: 8px;
+    background: #22c55e;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #16a34a;
+}
+</style>
 <body>
+<div class="container">
+
+    <h1>SELAMAT DATANG</h1>
+
+    <button onclick="alert('Data berhasil disimpan!')">
+        SAVE AJA
+    </button>
+
+<br>
+<br>
+<br>
+</br>
+<button onclick="window.location.href='home.html'">
+    HOME
+</button>
+</div>
+
+
+
+
 <h1>
 <center>
 homeu
