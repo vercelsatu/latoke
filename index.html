@@ -1,6 +1,159 @@
-<htm>
-<center>
-<button> save
-</button>
-</center>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login Admin</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:20px;display:flex;align-items:center;justify-content:center;
+      font-family:Arial,sans-serif;background:linear-gradient(135deg,#0f172a,#2563eb)}
+    .card{width:100%;max-width:410px;background:#fff;padding:30px;border-radius:16px;
+      box-shadow:0 15px 40px rgba(0,0,0,.22)}
+    .logo{text-align:center;font-size:44px;margin-bottom:12px}
+    h1{font-size:24px;text-align:center;color:#1e293b;margin:0 0 8px}
+    .sub{text-align:center;color:#64748b;font-size:14px;margin:0 0 28px}
+    label{display:block;font-size:14px;font-weight:bold;color:#334155;margin:0 0 7px}
+    input{width:100%;height:46px;border:1px solid #cbd5e1;border-radius:8px;padding:0 12px;
+      font-size:15px;margin-bottom:18px}
+    input:focus{outline:2px solid #bfdbfe;border-color:#2563eb}
+    .pw{position:relative}.pw input{padding-right:75px}
+    .toggle{position:absolute;right:12px;top:15px;border:0;background:none;color:#2563eb;
+      font-weight:bold;cursor:pointer;width:auto;height:auto;padding:0}
+    .primary,.logout{width:100%;height:47px;border:0;border-radius:8px;color:white;
+      background:#2563eb;font-weight:bold;font-size:15px;cursor:pointer}
+    .primary:disabled{opacity:.6;cursor:wait}
+    .logout{background:#dc2626;margin-top:18px}
+    .message{min-height:20px;margin-top:16px;text-align:center;font-size:13px;line-height:1.5}
+    .error{color:#dc2626}.success{color:#15803d}
+    #dashboard{display:none;text-align:center}
+    #dashboard p{color:#64748b;line-height:1.5}
+    #userDisplay{color:#2563eb;overflow-wrap:anywhere}
+    footer{text-align:center;color:#94a3b8;font-size:12px;margin-top:24px}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <section id="loginBox">
+      <div class="logo">🔐</div>
+      <h1>LOGIN ADMIN</h1>
+      <p class="sub">Masukkan username dan password Anda</p>
+      <form id="loginForm">
+        <label for="username">Username</label>
+        <input id="username" type="text" autocomplete="username"
+          placeholder="Masukkan username" required maxlength="100">
+        <label for="password">Password</label>
+        <div class="pw">
+          <input id="password" type="password" autocomplete="current-password"
+            placeholder="Masukkan password" required>
+          <button class="toggle" id="togglePassword" type="button">LIHAT</button>
+        </div>
+        <button class="primary" id="loginBtn" type="submit">MASUK</button>
+      </form>
+      <div id="message" class="message" role="status" aria-live="polite"></div>
+    </section>
+
+    <section id="dashboard">
+      <div class="logo">✅</div>
+      <h1>LOGIN BERHASIL</h1>
+      <p>Selamat datang,</p>
+      <h2 id="userDisplay"></h2>
+      <p>Anda berhasil diverifikasi oleh database.</p>
+      <button class="logout" id="logoutBtn" type="button">LOGOUT</button>
+    </section>
+    <footer>SUPABASE LOGIN SYSTEM</footer>
+  </main>
+
+  <script>
+    // GANTI DUA NILAI DI BAWAH INI DENGAN DATA DARI SUPABASE.
+    const SUPABASE_URL = "ISI_PROJECT_URL_ANDA";
+    const SUPABASE_ANON_KEY = "ISI_ANON_PUBLIC_KEY_ANDA";
+
+    const messageEl = document.getElementById("message");
+    const loginBtn = document.getElementById("loginBtn");
+
+    function showMessage(text, type) {
+      messageEl.textContent = text;
+      messageEl.className = "message " + (type || "");
+    }
+
+    function configIsReady() {
+      return SUPABASE_URL.startsWith("https://") &&
+             SUPABASE_URL.includes(".supabase.co") &&
+             SUPABASE_ANON_KEY !== "ISI_ANON_PUBLIC_KEY_ANDA" &&
+             SUPABASE_ANON_KEY.trim().length > 20;
+    }
+
+    let supabaseClient = null;
+    if (window.supabase && configIsReady()) {
+      supabaseClient = window.supabase.createClient(
+        SUPABASE_URL.trim(),
+        SUPABASE_ANON_KEY.trim()
+      );
+    }
+
+    document.getElementById("togglePassword").addEventListener("click", function () {
+      const field = document.getElementById("password");
+      const isHidden = field.type === "password";
+      field.type = isHidden ? "text" : "password";
+      this.textContent = isHidden ? "SEMBUNYI" : "LIHAT";
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (!supabaseClient) {
+        showMessage("Konfigurasi Supabase belum diisi. Periksa URL dan anon/public key di index.html.", "error");
+        return;
+      }
+
+      if (!username || !password) {
+        showMessage("Username dan password wajib diisi.", "error");
+        return;
+      }
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = "MEMERIKSA...";
+      showMessage("Sedang memeriksa akun...", "");
+
+      try {
+        const { data, error } = await supabaseClient.rpc("cek_login", {
+          p_username: username,
+          p_password: password
+        });
+
+        if (error) {
+          console.error("Supabase RPC error:", error);
+          throw new Error(error.message || "Permintaan login gagal.");
+        }
+
+        if (data === true) {
+          document.getElementById("userDisplay").textContent = username;
+          document.getElementById("loginBox").style.display = "none";
+          document.getElementById("dashboard").style.display = "block";
+        } else {
+          showMessage("Username atau password salah.", "error");
+        }
+      } catch (err) {
+        console.error(err);
+        showMessage("Gagal memproses login: " + (err.message || "Periksa koneksi dan fungsi cek_login."), "error");
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "MASUK";
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", function () {
+      document.getElementById("dashboard").style.display = "none";
+      document.getElementById("loginBox").style.display = "block";
+      document.getElementById("loginForm").reset();
+      showMessage("", "");
+      document.getElementById("username").focus();
+    });
+  </script>
+</body>
 </html>
