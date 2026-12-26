@@ -2,19 +2,14 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
 <title>LOGIN ADMIN</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-
-*{
-    box-sizing:border-box;
-}
+*{box-sizing:border-box}
 
 body{
     margin:0;
@@ -61,7 +56,6 @@ label{
     font-size:17px;
     font-weight:bold;
     margin-bottom:10px;
-    color:#111827;
 }
 
 input{
@@ -126,18 +120,13 @@ input:focus{
     min-height:35px;
     margin-top:20px;
     text-align:center;
-    font-size:15px;
+    font-size:14px;
     line-height:1.6;
     overflow-wrap:anywhere;
 }
 
-.error{
-    color:#dc2626;
-}
-
-.success{
-    color:#15803d;
-}
+.error{color:#dc2626}
+.success{color:#15803d}
 
 footer{
     text-align:center;
@@ -147,19 +136,10 @@ footer{
 }
 
 @media(max-width:480px){
-
-    .card{
-        padding:30px 22px;
-    }
-
-    h1{
-        font-size:27px;
-    }
-
+    .card{padding:30px 22px}
+    h1{font-size:27px}
 }
-
 </style>
-
 </head>
 
 <body>
@@ -201,8 +181,7 @@ footer{
             <button
                 class="toggle"
                 id="togglePassword"
-                type="button"
-            >
+                type="button">
                 LIHAT
             </button>
 
@@ -211,29 +190,23 @@ footer{
         <button
             class="primary"
             id="loginBtn"
-            type="submit"
-        >
+            type="submit">
             MASUK
         </button>
 
     </form>
 
-    <div
-        id="message"
-        class="message"
-    ></div>
+    <div id="message" class="message"></div>
 
-    <footer>
-        SUPABASE LOGIN SYSTEM
-    </footer>
+    <footer>SUPABASE LOGIN SYSTEM</footer>
 
 </main>
 
 <script>
 
-// ========================================
+// =====================================
 // 1. KONFIGURASI SUPABASE
-// ========================================
+// =====================================
 
 const SUPABASE_URL =
 "https://trpvazwuwcvpcxuqivta.supabase.co";
@@ -254,66 +227,59 @@ const db = window.supabase.createClient(
 );
 
 
-// ========================================
+// =====================================
 // 2. ELEMENT HTML
-// ========================================
+// =====================================
 
-const form =
-document.getElementById("loginForm");
+const form = document.getElementById("loginForm");
 
-const usernameEl =
-document.getElementById("username");
+const usernameEl = document.getElementById("username");
 
-const passwordEl =
-document.getElementById("password");
+const passwordEl = document.getElementById("password");
 
-const loginBtn =
-document.getElementById("loginBtn");
+const loginBtn = document.getElementById("loginBtn");
 
-const messageEl =
-document.getElementById("message");
+const messageEl = document.getElementById("message");
+
+let sedangLogin = false;
 
 
-// ========================================
-// 3. FUNGSI PESAN
-// ========================================
+// =====================================
+// 3. PESAN
+// =====================================
 
 function pesan(teks,jenis=""){
 
     messageEl.textContent = teks;
 
-    messageEl.className =
-    "message " + jenis;
+    messageEl.className = "message " + jenis;
 
 }
 
 
-// ========================================
+// =====================================
 // 4. TAMPILKAN PASSWORD
-// ========================================
+// =====================================
 
 document.getElementById("togglePassword")
 .addEventListener("click",function(){
 
-    const hidden =
-    passwordEl.type === "password";
+    const hidden = passwordEl.type === "password";
 
-    passwordEl.type =
-    hidden ? "text" : "password";
+    passwordEl.type = hidden ? "text" : "password";
 
-    this.textContent =
-    hidden ? "SEMBUNYI" : "LIHAT";
+    this.textContent = hidden ? "SEMBUNYI" : "LIHAT";
 
 });
 
 
-// ========================================
-// 5. CARI EMAIL BERDASARKAN USERNAME
-// ========================================
+// =====================================
+// 5. CARI EMAIL DARI USERNAME
+// =====================================
 
 async function cariEmail(username){
 
-    // Jika pengguna memasukkan email langsung
+    // Login langsung menggunakan email
 
     if(username.includes("@")){
 
@@ -321,7 +287,7 @@ async function cariEmail(username){
 
     }
 
-    // Jika pengguna memasukkan username
+    // Login menggunakan username
 
     const {data,error} = await db.rpc(
         "get_email_by_username",
@@ -335,8 +301,7 @@ async function cariEmail(username){
         console.error("RPC ERROR:",error);
 
         throw new Error(
-            "Gagal mencari username: " +
-            error.message
+            "Pencarian username gagal: " + error.message
         );
 
     }
@@ -344,7 +309,7 @@ async function cariEmail(username){
     if(typeof data !== "string" || !data.trim()){
 
         throw new Error(
-            "Username tidak ditemukan atau email belum terdaftar."
+            "Username tidak ditemukan."
         );
 
     }
@@ -354,78 +319,60 @@ async function cariEmail(username){
 }
 
 
-// ========================================
+// =====================================
 // 6. PERIKSA PROFIL
-// ========================================
+// =====================================
 
 async function periksaProfil(user){
 
     const {data,error} = await db
-
         .from("profiles")
-
-        .select(
-            "id,username,full_name,role,is_active"
-        )
-
+        .select("id,username,full_name,role,is_active")
         .eq("id",user.id)
-
         .maybeSingle();
-
 
     if(error){
 
-        console.error(
-            "PROFILE ERROR:",
-            error
-        );
+        console.error("PROFILE ERROR:",error);
 
         throw new Error(
-            "Gagal membaca profil: " +
-            error.message
+            "Gagal membaca profil: " + error.message
         );
 
     }
-
 
     if(!data){
 
         throw new Error(
-            "Profil tidak ditemukan. " +
-            "ID Authentication tidak cocok dengan ID profiles."
+            "Profil tidak ditemukan. ID Auth tidak cocok dengan ID profiles."
         );
 
     }
-
 
     if(data.is_active !== true){
 
         throw new Error(
-            "Akun tidak aktif. Hubungi administrator."
+            "Akun tidak aktif."
         );
 
     }
 
-
-    if(
-        !["super_admin","admin"].includes(data.role)
-    ){
+    if(!["super_admin","admin"].includes(data.role)){
 
         throw new Error(
-            "Role akun tidak memiliki akses."
+            "Role akun tidak diizinkan."
         );
 
     }
-
 
     return data;
 
 }
 
 
-// ========================================
-// 7. SIMPAN DATA LOGIN
-// ========================================
+// =====================================
+// 7. SIMPAN INFORMASI LOGIN
+// =====================================
 
 function simpanLogin(profil){
 
@@ -452,22 +399,19 @@ function simpanLogin(profil){
 }
 
 
-// ========================================
+// =====================================
 // 8. PROSES LOGIN
-// ========================================
+// =====================================
 
-form.addEventListener(
-"submit",
-async function(e){
+form.addEventListener("submit",async function(e){
 
     e.preventDefault();
 
-    const username =
-    usernameEl.value.trim();
+    if(sedangLogin) return;
 
-    const password =
-    passwordEl.value;
+    const username = usernameEl.value.trim();
 
+    const password = passwordEl.value;
 
     if(!username || !password){
 
@@ -480,35 +424,27 @@ async function(e){
 
     }
 
+    sedangLogin = true;
 
     loginBtn.disabled = true;
 
-    loginBtn.textContent =
-    "MEMERIKSA...";
-
+    loginBtn.textContent = "MEMERIKSA...";
 
     pesan("Memeriksa username...");
 
-
     try{
 
-        // LANGKAH 1
-        // MENCARI EMAIL
+        // A. CARI EMAIL
 
-        const email =
-        await cariEmail(username);
+        const email = await cariEmail(username);
 
 
-        // LANGKAH 2
-        // LOGIN SUPABASE AUTH
+        // B. LOGIN SUPABASE AUTH
 
         pesan("Memverifikasi password...");
 
-
-        const {
-            data:loginData,
-            error:loginError
-        } = await db.auth.signInWithPassword({
+        const {data:loginData,error:loginError} =
+        await db.auth.signInWithPassword({
 
             email:email,
 
@@ -516,13 +452,11 @@ async function(e){
 
         });
 
-
         if(loginError){
 
             throw loginError;
 
         }
-
 
         if(!loginData.user){
 
@@ -533,61 +467,50 @@ async function(e){
         }
 
 
-        // LANGKAH 3
-        // PERIKSA PROFIL
+        // C. PERIKSA PROFIL
 
         pesan("Memeriksa hak akses akun...");
 
-
-        const profil =
-        await periksaProfil(loginData.user);
+        const profil = await periksaProfil(loginData.user);
 
 
-        // LANGKAH 4
-        // SIMPAN DATA LOGIN
+        // D. SIMPAN DATA LOGIN
 
         simpanLogin(profil);
 
 
-        // LANGKAH 5
-        // MASUK HALAMAN UTAMA
+        // E. MASUK HALAMAN UTAMA
 
         pesan(
             "LOGIN BERHASIL. Membuka halaman utama...",
             "success"
         );
 
-
         window.location.replace("homet.html");
-
 
     }
 
     catch(error){
 
-        console.error(
-            "LOGIN ERROR:",
-            error
-        );
-
+        console.error("LOGIN ERROR:",error);
 
         await db.auth.signOut();
 
+        sessionStorage.removeItem("login_username");
+        sessionStorage.removeItem("login_fullname");
+        sessionStorage.removeItem("login_role");
+        sessionStorage.removeItem("login_status");
 
         let pesanError = error.message;
 
-
         if(
-            pesanError.includes(
-                "Invalid login credentials"
-            )
+            pesanError.includes("Invalid login credentials")
         ){
 
             pesanError =
-            "Username atau password salah. Periksa akun Supabase Auth.";
+            "Username atau password salah.";
 
         }
-
 
         pesan(
             "LOGIN GAGAL: " + pesanError,
@@ -598,6 +521,8 @@ async function(e){
 
     finally{
 
+        sedangLogin = false;
+
         loginBtn.disabled = false;
 
         loginBtn.textContent = "MASUK";
@@ -607,37 +532,20 @@ async function(e){
 });
 
 
-// ========================================
-// 9. PERIKSA SESI LOGIN SEBELUMNYA
-// ========================================
+// =====================================
+// 9. PERIKSA SESI SEBELUMNYA
+// =====================================
 
 async function cekSesi(){
 
-    const {
-        data,
-        error
-    } = await db.auth.getSession();
+    const {data,error} = await db.auth.getSession();
 
+    if(error) throw error;
 
-    if(error){
+    if(!data.session) return;
 
-        throw error;
-
-    }
-
-
-    if(!data.session){
-
-        return;
-
-    }
-
-
-    const {
-        data:userData,
-        error:userError
-    } = await db.auth.getUser();
-
+    const {data:userData,error:userError} =
+    await db.auth.getUser();
 
     if(userError || !userData.user){
 
@@ -647,27 +555,19 @@ async function cekSesi(){
 
     }
 
-
     try{
 
-        const profil =
-        await periksaProfil(userData.user);
-
+        const profil = await periksaProfil(userData.user);
 
         simpanLogin(profil);
 
-
         window.location.replace("homet.html");
-
 
     }
 
     catch(error){
 
-        console.error(
-            "SESSION ERROR:",
-            error
-        );
+        console.error("SESSION ERROR:",error);
 
         await db.auth.signOut();
 
@@ -676,20 +576,16 @@ async function cekSesi(){
 }
 
 
-// ========================================
-// 10. JALANKAN PEMERIKSAAN SESI
-// ========================================
+// =====================================
+// 10. JALANKAN
+// =====================================
 
 cekSesi().catch(error=>{
 
-    console.error(
-        "SESSION CHECK ERROR:",
-        error
-    );
+    console.error("SESSION CHECK:",error);
 
     pesan(
-        "Gagal memeriksa sesi: " +
-        error.message,
+        "Gagal memeriksa sesi: " + error.message,
         "error"
     );
 
