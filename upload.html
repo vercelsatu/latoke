@@ -282,6 +282,29 @@ hr {
 const SUPABASE_URL =
 "https://trpvazwuwcvpcxuqivta.supabase.co";
 
+const SUPABASE_ANON_KEY =
+"TEMPEL_KEY_ASLI_DARI_SUPABASE";
+
+const BUCKET = "video-promosi";
+
+const TABEL = "videos";
+
+if (!window.supabase) {
+    throw new Error("Library Supabase tidak berhasil dimuat.");
+}
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+);
+
+
+
+
+
+const SUPABASE_URL =
+"https://trpvazwuwcvpcxuqivta.supabase.co";
+
 // Gunakan publishable key yang SAMA PERSIS
 // dengan index.html Anda.
 
