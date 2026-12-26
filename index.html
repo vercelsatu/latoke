@@ -2,14 +2,19 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>LOGIN ADMIN</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-*{box-sizing:border-box}
+
+*{
+    box-sizing:border-box;
+}
 
 body{
     margin:0;
@@ -24,151 +29,211 @@ body{
 
 .card{
     width:100%;
-    max-width:410px;
+    max-width:450px;
     background:white;
-    padding:30px;
-    border-radius:20px;
+    padding:35px 30px;
+    border-radius:22px;
     box-shadow:0 15px 40px rgba(0,0,0,.22);
 }
 
-.logo{text-align:center;font-size:48px;margin-bottom:12px}
+.logo{
+    text-align:center;
+    font-size:65px;
+    margin-bottom:12px;
+}
 
 h1{
-    font-size:26px;
+    font-size:30px;
     text-align:center;
     color:#1e293b;
-    margin:0 0 10px;
+    margin:0 0 12px;
 }
 
 .sub{
     text-align:center;
     color:#64748b;
-    margin-bottom:30px;
+    font-size:17px;
+    margin-bottom:35px;
 }
 
 label{
     display:block;
+    font-size:17px;
     font-weight:bold;
-    margin-bottom:8px;
+    margin-bottom:10px;
+    color:#111827;
 }
 
 input{
     width:100%;
-    height:48px;
+    height:55px;
     border:1px solid #cbd5e1;
-    border-radius:9px;
-    padding:0 13px;
-    font-size:16px;
-    margin-bottom:20px;
+    border-radius:11px;
+    padding:0 15px;
+    font-size:17px;
+    margin-bottom:22px;
     background:#eff6ff;
+    outline:none;
 }
 
-.pw{position:relative}
-.pw input{padding-right:90px}
+input:focus{
+    border-color:#2563eb;
+}
+
+.pw{
+    position:relative;
+}
+
+.pw input{
+    padding-right:100px;
+}
 
 .toggle{
     position:absolute;
     right:12px;
-    top:13px;
+    top:15px;
     border:0;
     background:none;
     color:#2563eb;
+    font-size:15px;
     font-weight:bold;
     cursor:pointer;
 }
 
 .primary{
     width:100%;
-    height:50px;
+    height:58px;
     border:0;
-    border-radius:9px;
+    border-radius:11px;
     background:#2563eb;
     color:white;
-    font-size:17px;
     font-weight:bold;
+    font-size:21px;
     cursor:pointer;
+    margin-top:5px;
 }
 
-.primary:disabled{opacity:.6}
+.primary:hover{
+    background:#1d4ed8;
+}
+
+.primary:disabled{
+    opacity:.6;
+    cursor:wait;
+}
 
 .message{
-    min-height:30px;
-    margin-top:18px;
+    min-height:35px;
+    margin-top:20px;
     text-align:center;
-    font-size:14px;
-    line-height:1.5;
+    font-size:15px;
+    line-height:1.6;
     overflow-wrap:anywhere;
 }
 
-.error{color:#dc2626}
-.success{color:#15803d}
+.error{
+    color:#dc2626;
+}
+
+.success{
+    color:#15803d;
+}
 
 footer{
     text-align:center;
     color:#94a3b8;
-    font-size:13px;
-    margin-top:25px;
+    font-size:14px;
+    margin-top:28px;
 }
+
+@media(max-width:480px){
+
+    .card{
+        padding:30px 22px;
+    }
+
+    h1{
+        font-size:27px;
+    }
+
+}
+
 </style>
+
 </head>
 
 <body>
 
 <main class="card">
 
-<div class="logo">🔐</div>
+    <div class="logo">🔐</div>
 
-<h1>LOGIN ADMIN</h1>
+    <h1>LOGIN ADMIN</h1>
 
-<p class="sub">Masukkan username dan password Anda</p>
+    <p class="sub">
+        Masukkan username dan password Anda
+    </p>
 
-<form id="loginForm">
+    <form id="loginForm">
 
-<label>Username</label>
+        <label>Username</label>
 
-<input
- id="username"
- type="text"
- autocomplete="username"
- placeholder="Masukkan username"
- required>
+        <input
+            id="username"
+            type="text"
+            autocomplete="username"
+            placeholder="Masukkan username"
+            required
+        >
 
-<label>Password</label>
+        <label>Password</label>
 
-<div class="pw">
+        <div class="pw">
 
-<input
- id="password"
- type="password"
- autocomplete="current-password"
- placeholder="Masukkan password"
- required>
+            <input
+                id="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Masukkan password"
+                required
+            >
 
-<button
- class="toggle"
- id="togglePassword"
- type="button">LIHAT</button>
+            <button
+                class="toggle"
+                id="togglePassword"
+                type="button"
+            >
+                LIHAT
+            </button>
 
-</div>
+        </div>
 
-<button
- class="primary"
- id="loginBtn"
- type="submit">MASUK</button>
+        <button
+            class="primary"
+            id="loginBtn"
+            type="submit"
+        >
+            MASUK
+        </button>
 
-</form>
+    </form>
 
-<div id="message" class="message"></div>
+    <div
+        id="message"
+        class="message"
+    ></div>
 
-<footer>SUPABASE LOGIN SYSTEM</footer>
+    <footer>
+        SUPABASE LOGIN SYSTEM
+    </footer>
 
 </main>
 
 <script>
 
-// =================================
-// KONFIGURASI SUPABASE
-// =================================
+// ========================================
+// 1. KONFIGURASI SUPABASE
+// ========================================
 
 const SUPABASE_URL =
 "https://trpvazwuwcvpcxuqivta.supabase.co";
@@ -188,227 +253,421 @@ const db = window.supabase.createClient(
     }
 );
 
-// =================================
-// ELEMENT
-// =================================
 
-const form = document.getElementById("loginForm");
-const usernameEl = document.getElementById("username");
-const passwordEl = document.getElementById("password");
-const messageEl = document.getElementById("message");
-const loginBtn = document.getElementById("loginBtn");
+// ========================================
+// 2. ELEMENT HTML
+// ========================================
+
+const form =
+document.getElementById("loginForm");
+
+const usernameEl =
+document.getElementById("username");
+
+const passwordEl =
+document.getElementById("password");
+
+const loginBtn =
+document.getElementById("loginBtn");
+
+const messageEl =
+document.getElementById("message");
+
+
+// ========================================
+// 3. FUNGSI PESAN
+// ========================================
 
 function pesan(teks,jenis=""){
+
     messageEl.textContent = teks;
-    messageEl.className = "message " + jenis;
+
+    messageEl.className =
+    "message " + jenis;
+
 }
 
-// =================================
-// LIHAT PASSWORD
-// =================================
+
+// ========================================
+// 4. TAMPILKAN PASSWORD
+// ========================================
 
 document.getElementById("togglePassword")
 .addEventListener("click",function(){
 
-    const hidden = passwordEl.type === "password";
+    const hidden =
+    passwordEl.type === "password";
 
-    passwordEl.type = hidden ? "text" : "password";
+    passwordEl.type =
+    hidden ? "text" : "password";
 
-    this.textContent = hidden ? "SEMBUNYI" : "LIHAT";
+    this.textContent =
+    hidden ? "SEMBUNYI" : "LIHAT";
 
 });
 
-// =================================
-// PERIKSA PROFIL
-// =================================
+
+// ========================================
+// 5. CARI EMAIL BERDASARKAN USERNAME
+// ========================================
+
+async function cariEmail(username){
+
+    // Jika pengguna memasukkan email langsung
+
+    if(username.includes("@")){
+
+        return username.trim().toLowerCase();
+
+    }
+
+    // Jika pengguna memasukkan username
+
+    const {data,error} = await db.rpc(
+        "get_email_by_username",
+        {
+            p_username:username
+        }
+    );
+
+    if(error){
+
+        console.error("RPC ERROR:",error);
+
+        throw new Error(
+            "Gagal mencari username: " +
+            error.message
+        );
+
+    }
+
+    if(typeof data !== "string" || !data.trim()){
+
+        throw new Error(
+            "Username tidak ditemukan atau email belum terdaftar."
+        );
+
+    }
+
+    return data.trim().toLowerCase();
+
+}
+
+
+// ========================================
+// 6. PERIKSA PROFIL
+// ========================================
 
 async function periksaProfil(user){
 
     const {data,error} = await db
+
         .from("profiles")
-        .select("id,auth_id,username,full_name,role,is_active")
-        .eq("auth_id",user.id)
+
+        .select(
+            "id,username,full_name,role,is_active"
+        )
+
+        .eq("id",user.id)
+
         .maybeSingle();
 
+
     if(error){
-        console.error("PROFILE ERROR:",error);
-        throw new Error("Gagal membaca profil: " + error.message);
+
+        console.error(
+            "PROFILE ERROR:",
+            error
+        );
+
+        throw new Error(
+            "Gagal membaca profil: " +
+            error.message
+        );
+
     }
+
 
     if(!data){
+
         throw new Error(
-            "Profil akun belum ditemukan. Periksa auth_id pada tabel profiles."
+            "Profil tidak ditemukan. " +
+            "ID Authentication tidak cocok dengan ID profiles."
         );
+
     }
+
 
     if(data.is_active !== true){
-        throw new Error("Akun tidak aktif.");
+
+        throw new Error(
+            "Akun tidak aktif. Hubungi administrator."
+        );
+
     }
 
-    if(!["super_admin","admin"].includes(data.role)){
-        throw new Error("Role akun tidak diizinkan.");
+
+    if(
+        !["super_admin","admin"].includes(data.role)
+    ){
+
+        throw new Error(
+            "Role akun tidak memiliki akses."
+        );
+
     }
+
 
     return data;
+
 }
 
-// =================================
-// LOGIN
-// =================================
 
-form.addEventListener("submit",async function(e){
+// ========================================
+// 7. SIMPAN DATA LOGIN
+// ========================================
+
+function simpanLogin(profil){
+
+    sessionStorage.setItem(
+        "login_username",
+        profil.username
+    );
+
+    sessionStorage.setItem(
+        "login_fullname",
+        profil.full_name || ""
+    );
+
+    sessionStorage.setItem(
+        "login_role",
+        profil.role
+    );
+
+    sessionStorage.setItem(
+        "login_status",
+        "success"
+    );
+
+}
+
+
+// ========================================
+// 8. PROSES LOGIN
+// ========================================
+
+form.addEventListener(
+"submit",
+async function(e){
 
     e.preventDefault();
 
-    const username = usernameEl.value.trim();
-    const password = passwordEl.value;
+    const username =
+    usernameEl.value.trim();
+
+    const password =
+    passwordEl.value;
+
 
     if(!username || !password){
-        pesan("Username dan password wajib diisi.","error");
-        return;
-    }
-
-    loginBtn.disabled = true;
-    loginBtn.textContent = "MEMERIKSA...";
-
-    pesan("Memeriksa username...");
-
-    try{
-
-        // 1. CARI EMAIL DARI USERNAME
-
-        const {data:email,error:lookupError} = await db.rpc(
-            "get_email_by_username",
-            {
-                p_username:username
-            }
-        );
-
-        if(lookupError){
-            throw new Error(
-                "Gagal mencari username: " + lookupError.message
-            );
-        }
-
-        if(typeof email !== "string" || !email.trim()){
-            throw new Error(
-                "Username tidak ditemukan atau email belum terdaftar."
-            );
-        }
-
-        // 2. LOGIN SUPABASE AUTH
-
-        pesan("Memverifikasi password...");
-
-        const {data:loginData,error:loginError} =
-            await db.auth.signInWithPassword({
-                email:email.trim(),
-                password:password
-            });
-
-        if(loginError){
-
-            if(loginError.message.includes("Invalid login credentials")){
-                throw new Error(
-                    "Username atau password salah. Periksa akun Supabase Auth."
-                );
-            }
-
-            throw loginError;
-        }
-
-        if(!loginData.user){
-            throw new Error("Data pengguna tidak ditemukan.");
-        }
-
-        // 3. PERIKSA PROFIL BERDASARKAN AUTH_ID
-
-        pesan("Memeriksa hak akses akun...");
-
-        const profil = await periksaProfil(loginData.user);
-
-        // 4. SIMPAN INFORMASI LOGIN
-
-        sessionStorage.setItem(
-            "login_username",
-            profil.username
-        );
-
-        sessionStorage.setItem(
-            "login_fullname",
-            profil.full_name || ""
-        );
-
-        sessionStorage.setItem(
-            "login_role",
-            profil.role
-        );
-
-        sessionStorage.setItem(
-            "login_status",
-            "success"
-        );
-
-        // 5. MASUK HALAMAN UTAMA
-
-        pesan("Login berhasil. Membuka halaman utama...","success");
-
-        window.location.replace("homet.html");
-
-    }catch(error){
-
-        console.error("LOGIN ERROR:",error);
-
-        await db.auth.signOut();
 
         pesan(
-            "LOGIN GAGAL: " + error.message,
+            "Username dan password wajib diisi.",
             "error"
         );
 
-    }finally{
+        return;
+
+    }
+
+
+    loginBtn.disabled = true;
+
+    loginBtn.textContent =
+    "MEMERIKSA...";
+
+
+    pesan("Memeriksa username...");
+
+
+    try{
+
+        // LANGKAH 1
+        // MENCARI EMAIL
+
+        const email =
+        await cariEmail(username);
+
+
+        // LANGKAH 2
+        // LOGIN SUPABASE AUTH
+
+        pesan("Memverifikasi password...");
+
+
+        const {
+            data:loginData,
+            error:loginError
+        } = await db.auth.signInWithPassword({
+
+            email:email,
+
+            password:password
+
+        });
+
+
+        if(loginError){
+
+            throw loginError;
+
+        }
+
+
+        if(!loginData.user){
+
+            throw new Error(
+                "Data pengguna tidak ditemukan."
+            );
+
+        }
+
+
+        // LANGKAH 3
+        // PERIKSA PROFIL
+
+        pesan("Memeriksa hak akses akun...");
+
+
+        const profil =
+        await periksaProfil(loginData.user);
+
+
+        // LANGKAH 4
+        // SIMPAN DATA LOGIN
+
+        simpanLogin(profil);
+
+
+        // LANGKAH 5
+        // MASUK HALAMAN UTAMA
+
+        pesan(
+            "LOGIN BERHASIL. Membuka halaman utama...",
+            "success"
+        );
+
+
+        window.location.replace("homet.html");
+
+
+    }
+
+    catch(error){
+
+        console.error(
+            "LOGIN ERROR:",
+            error
+        );
+
+
+        await db.auth.signOut();
+
+
+        let pesanError = error.message;
+
+
+        if(
+            pesanError.includes(
+                "Invalid login credentials"
+            )
+        ){
+
+            pesanError =
+            "Username atau password salah. Periksa akun Supabase Auth.";
+
+        }
+
+
+        pesan(
+            "LOGIN GAGAL: " + pesanError,
+            "error"
+        );
+
+    }
+
+    finally{
 
         loginBtn.disabled = false;
+
         loginBtn.textContent = "MASUK";
 
     }
 
 });
 
-// =================================
-// CEK SESI SEBELUMNYA
-// =================================
+
+// ========================================
+// 9. PERIKSA SESI LOGIN SEBELUMNYA
+// ========================================
 
 async function cekSesi(){
 
-    const {data,error} = await db.auth.getSession();
+    const {
+        data,
+        error
+    } = await db.auth.getSession();
 
-    if(error) throw error;
 
-    if(!data.session) return;
+    if(error){
 
-    const {data:userData,error:userError} =
-        await db.auth.getUser();
+        throw error;
+
+    }
+
+
+    if(!data.session){
+
+        return;
+
+    }
+
+
+    const {
+        data:userData,
+        error:userError
+    } = await db.auth.getUser();
+
 
     if(userError || !userData.user){
+
         await db.auth.signOut();
+
         return;
+
     }
+
 
     try{
 
-        const profil = await periksaProfil(userData.user);
+        const profil =
+        await periksaProfil(userData.user);
 
-        sessionStorage.setItem("login_username",profil.username);
-        sessionStorage.setItem("login_fullname",profil.full_name || "");
-        sessionStorage.setItem("login_role",profil.role);
-        sessionStorage.setItem("login_status","success");
+
+        simpanLogin(profil);
+
 
         window.location.replace("homet.html");
 
-    }catch(error){
 
-        console.error("SESSION ERROR:",error);
+    }
+
+    catch(error){
+
+        console.error(
+            "SESSION ERROR:",
+            error
+        );
 
         await db.auth.signOut();
 
@@ -416,16 +675,21 @@ async function cekSesi(){
 
 }
 
-// =================================
-// JALANKAN
-// =================================
+
+// ========================================
+// 10. JALANKAN PEMERIKSAAN SESI
+// ========================================
 
 cekSesi().catch(error=>{
 
-    console.error("SESSION CHECK:",error);
+    console.error(
+        "SESSION CHECK ERROR:",
+        error
+    );
 
     pesan(
-        "Gagal memeriksa sesi: " + error.message,
+        "Gagal memeriksa sesi: " +
+        error.message,
         "error"
     );
 
