@@ -1,0 +1,969 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>UPLOAD VIDEO</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+}
+
+body {
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: #f1f5f9;
+    color: #111827;
+}
+
+.container {
+    width: 100%;
+    max-width: 800px;
+    margin: auto;
+    padding: 25px;
+    background: white;
+    border-radius: 15px;
+}
+
+h1 {
+    color: #1e3a8a;
+    font-size: 32px;
+}
+
+h2 {
+    font-size: 27px;
+}
+
+h3 {
+    font-size: 23px;
+}
+
+input[type=file] {
+    width: 100%;
+    padding: 20px;
+    margin: 20px 0;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    font-size: 16px;
+    background: white;
+}
+
+video {
+    width: 100%;
+    max-height: 450px;
+    background: black;
+    border-radius: 12px;
+    margin: 15px 0;
+}
+
+button {
+    padding: 14px 25px;
+    margin: 8px;
+    border: none;
+    border-radius: 10px;
+    background: #2563eb;
+    color: white;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+button:hover:not(:disabled) {
+    filter: brightness(0.9);
+}
+
+.btn-upload {
+    background: #2563eb;
+    min-width: 230px;
+}
+
+.btn-refresh {
+    background: #15803d;
+}
+
+.btn-delete {
+    background: #dc2626;
+    font-size: 15px;
+}
+
+.btn-home {
+    background: #475569;
+}
+
+#status {
+    margin: 20px 0;
+    font-size: 17px;
+    font-weight: bold;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.success {
+    color: #15803d;
+}
+
+.error {
+    color: #dc2626;
+}
+
+.info {
+    font-size: 18px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    margin: 15px 0;
+}
+
+.video-item {
+    border: 1px solid #ddd;
+    padding: 15px;
+    margin: 20px 0;
+    border-radius: 12px;
+    background: #fafafa;
+}
+
+.nama-video {
+    font-weight: bold;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.detail-video {
+    color: #64748b;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+#progress {
+    width: 100%;
+    height: 12px;
+    background: #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+    display: none;
+    margin: 15px 0;
+}
+
+#progressBar {
+    width: 0%;
+    height: 100%;
+    background: #2563eb;
+    transition: width 0.2s;
+}
+
+hr {
+    margin: 35px 0;
+    border: 0;
+    border-top: 1px solid #ccc;
+}
+
+@media(max-width:600px) {
+    body {
+        padding: 10px;
+    }
+
+    .container {
+        padding: 18px;
+    }
+
+    h1 {
+        font-size: 27px;
+    }
+
+    h2 {
+        font-size: 24px;
+    }
+
+    button {
+        font-size: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>SELAMAT DATANG</h1>
+
+<h2>UPLOAD VIDEO DARI GALERI</h2>
+
+<!-- PILIH VIDEO -->
+
+<input
+    type="file"
+    id="videoInput"
+    accept="video/*"
+>
+
+<!-- PREVIEW VIDEO -->
+
+<video
+    id="preview"
+    controls
+    playsinline
+    preload="metadata"
+    style="display:none">
+</video>
+
+<div class="info" id="namaFile"></div>
+
+<!-- PROGRESS -->
+
+<div id="progress">
+    <div id="progressBar"></div>
+</div>
+
+<!-- TOMBOL UPLOAD -->
+
+<button
+    class="btn-upload"
+    id="btnUpload"
+    onclick="uploadVideo()"
+    disabled>
+    UPLOAD VIDEO
+</button>
+
+<div id="status">
+    Memeriksa sesi login...
+</div>
+
+<hr>
+
+<!-- ARSIP VIDEO -->
+
+<h2>ARSIP VIDEO</h2>
+
+<button
+    class="btn-refresh"
+    id="btnRefresh"
+    onclick="tampilkanVideo()">
+    MUAT ULANG ARSIP
+</button>
+
+<div id="daftarVideo">
+    Memuat arsip video...
+</div>
+
+<br>
+
+<!-- KEMBALI HOME -->
+
+<button
+    class="btn-home"
+    onclick="window.location.href='arsip/homeu.html'">
+    KEMBALI KE HOME
+</button>
+
+</div>
+
+<script>
+
+// =================================================
+// 1. KONFIGURASI SUPABASE
+// =================================================
+
+const SUPABASE_URL =
+"https://trpvazwuwcvpcxuqivta.supabase.co";
+
+// Gunakan publishable key yang SAMA PERSIS
+// dengan index.html Anda.
+
+const SUPABASE_ANON_KEY =
+"ISI_DENGAN_PUBLISHABLE_KEY_YANG_SAMA_DENGAN_INDEX_HTML";
+
+const BUCKET = "video-promosi";
+
+const TABEL = "videos";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY,
+    {
+        auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+        }
+    }
+);
+
+
+// =================================================
+// 2. VARIABEL
+// =================================================
+
+let videoTerpilih = null;
+
+let previewURL = null;
+
+let sedangUpload = false;
+
+let sedangMuatArsip = false;
+
+let sedangHapus = false;
+
+
+// =================================================
+// 3. STATUS
+// =================================================
+
+function tampilkanStatus(teks, jenis = "") {
+
+    const status = document.getElementById("status");
+
+    status.textContent = teks;
+
+    status.className = jenis;
+
+}
+
+
+// =================================================
+// 4. FORMAT UKURAN FILE
+// =================================================
+
+function formatUkuran(bytes) {
+
+    if (!bytes) return "0 MB";
+
+    return (bytes / 1024 / 1024).toFixed(2) + " MB";
+
+}
+
+
+// =================================================
+// 5. PERIKSA SESI LOGIN SUPABASE
+// =================================================
+
+async function periksaLogin() {
+
+    const { data, error } = await db.auth.getUser();
+
+    if (error) throw error;
+
+    if (!data.user) {
+
+        throw new Error(
+            "Sesi login tidak ditemukan. Silakan login kembali."
+        );
+
+    }
+
+    return data.user;
+
+}
+
+
+// =================================================
+// 6. PILIH VIDEO DARI GALERI
+// =================================================
+
+document.getElementById("videoInput")
+.addEventListener("change", function(e) {
+
+    const file = e.target.files[0];
+
+    const tombol = document.getElementById("btnUpload");
+
+    const preview = document.getElementById("preview");
+
+    videoTerpilih = null;
+
+    tombol.disabled = true;
+
+    if (previewURL) {
+
+        URL.revokeObjectURL(previewURL);
+
+        previewURL = null;
+
+    }
+
+    preview.pause();
+
+    preview.removeAttribute("src");
+
+    preview.load();
+
+    preview.style.display = "none";
+
+    document.getElementById("namaFile").textContent = "";
+
+    if (!file) return;
+
+    if (!file.type.startsWith("video/")) {
+
+        alert("File yang dipilih bukan video!");
+
+        this.value = "";
+
+        tampilkanStatus("Pilih file video yang benar.", "error");
+
+        return;
+
+    }
+
+    videoTerpilih = file;
+
+    previewURL = URL.createObjectURL(file);
+
+    preview.src = previewURL;
+
+    preview.style.display = "block";
+
+    document.getElementById("namaFile").textContent =
+        "Nama file: " + file.name +
+        "\nUkuran: " + formatUkuran(file.size);
+
+    tombol.disabled = false;
+
+    tampilkanStatus("Video siap diupload.", "success");
+
+});
+
+
+// =================================================
+// 7. UPLOAD VIDEO KE STORAGE DAN DATABASE
+// =================================================
+
+async function uploadVideo() {
+
+    if (sedangUpload) return;
+
+    const tombol = document.getElementById("btnUpload");
+
+    if (!videoTerpilih) {
+
+        alert("Silakan pilih video terlebih dahulu!");
+
+        return;
+
+    }
+
+    const file = videoTerpilih;
+
+    sedangUpload = true;
+
+    tombol.disabled = true;
+
+    document.getElementById("progress").style.display = "block";
+
+    const progressBar = document.getElementById("progressBar");
+
+    progressBar.style.width = "10%";
+
+    let filePath = null;
+
+    let fileSudahUpload = false;
+
+    try {
+
+        // CEK LOGIN
+
+        tampilkanStatus("Memeriksa login...");
+
+        const user = await periksaLogin();
+
+        progressBar.style.width = "20%";
+
+        // NAMA FILE UNIK
+
+        const namaBersih = file.name.replace(
+            /[^a-zA-Z0-9._-]/g,
+            "_"
+        );
+
+        const unik = window.crypto.randomUUID
+            ? window.crypto.randomUUID()
+            : Date.now() + "_" + Math.random().toString(36).slice(2);
+
+        filePath =
+            user.id + "/" +
+            Date.now() + "_" +
+            unik + "_" +
+            namaBersih;
+
+        // UPLOAD STORAGE
+
+        tampilkanStatus("Mengupload video ke Supabase Storage...");
+
+        const { error: uploadError } = await db.storage
+
+            .from(BUCKET)
+
+            .upload(filePath, file, {
+
+                contentType: file.type,
+
+                cacheControl: "3600",
+
+                upsert: false
+
+            });
+
+        if (uploadError) throw uploadError;
+
+        fileSudahUpload = true;
+
+        progressBar.style.width = "75%";
+
+        // SIMPAN DATABASE
+
+        tampilkanStatus("Menyimpan data ke tabel videos...");
+
+        const { error: insertError } = await db
+
+            .from(TABEL)
+
+            .insert({
+
+                user_id: user.id,
+
+                file_name: file.name,
+
+                file_path: filePath,
+
+                file_size: file.size,
+
+                mime_type: file.type
+
+            });
+
+        if (insertError) throw insertError;
+
+        progressBar.style.width = "100%";
+
+        // BERHASIL
+
+        tampilkanStatus(
+            "VIDEO BERHASIL DIUPLOAD!",
+            "success"
+        );
+
+        alert("Video berhasil disimpan ke Supabase!");
+
+        // BERSIHKAN FORM
+
+        document.getElementById("videoInput").value = "";
+
+        const preview = document.getElementById("preview");
+
+        preview.pause();
+
+        preview.removeAttribute("src");
+
+        preview.load();
+
+        preview.style.display = "none";
+
+        document.getElementById("namaFile").textContent = "";
+
+        if (previewURL) {
+
+            URL.revokeObjectURL(previewURL);
+
+            previewURL = null;
+
+        }
+
+        videoTerpilih = null;
+
+        // MUAT ARSIP
+
+        await tampilkanVideo();
+
+    } catch (error) {
+
+        console.error("UPLOAD ERROR:", error);
+
+        // JIKA DATABASE GAGAL, BERSIHKAN STORAGE
+
+        if (fileSudahUpload && filePath) {
+
+            const { error: cleanupError } = await db.storage
+
+                .from(BUCKET)
+
+                .remove([filePath]);
+
+            if (cleanupError) {
+
+                console.error(
+                    "Gagal membersihkan file:",
+                    cleanupError
+                );
+
+            }
+
+        }
+
+        tampilkanStatus(
+            "GAGAL UPLOAD: " + error.message,
+            "error"
+        );
+
+    } finally {
+
+        sedangUpload = false;
+
+        tombol.disabled = !videoTerpilih;
+
+        setTimeout(() => {
+
+            document.getElementById("progress").style.display = "none";
+
+            progressBar.style.width = "0%";
+
+        }, 1200);
+
+    }
+
+}
+
+
+// =================================================
+// 8. TAMPILKAN ARSIP VIDEO
+// =================================================
+
+async function tampilkanVideo() {
+
+    if (sedangMuatArsip) return;
+
+    sedangMuatArsip = true;
+
+    const tempat = document.getElementById("daftarVideo");
+
+    tempat.textContent = "Memuat arsip video...";
+
+    try {
+
+        // CEK LOGIN
+
+        const user = await periksaLogin();
+
+        // AMBIL DATABASE
+
+        const { data, error } = await db
+
+            .from(TABEL)
+
+            .select("*")
+
+            .eq("user_id", user.id)
+
+            .order("created_at", {
+                ascending: false
+            });
+
+        if (error) throw error;
+
+        tempat.innerHTML = "";
+
+        if (!data || data.length === 0) {
+
+            tempat.textContent =
+                "Belum ada video yang diupload.";
+
+            return;
+
+        }
+
+        // TAMPILKAN VIDEO
+
+        for (const item of data) {
+
+            const bagian = document.createElement("div");
+
+            bagian.className = "video-item";
+
+            // NAMA VIDEO
+
+            const judul = document.createElement("p");
+
+            judul.className = "nama-video";
+
+            judul.textContent = item.file_name;
+
+            bagian.appendChild(judul);
+
+            // SIGNED URL
+
+            const { data: signed, error: urlError } = await db.storage
+
+                .from(BUCKET)
+
+                .createSignedUrl(
+                    item.file_path,
+                    3600
+                );
+
+            if (urlError) {
+
+                const pesan = document.createElement("p");
+
+                pesan.className = "error";
+
+                pesan.textContent =
+                    "Video tidak dapat dibuka: " + urlError.message;
+
+                bagian.appendChild(pesan);
+
+            } else {
+
+                // PEMUTAR VIDEO
+
+                const video = document.createElement("video");
+
+                video.controls = true;
+
+                video.playsInline = true;
+
+                video.preload = "metadata";
+
+                video.src = signed.signedUrl;
+
+                bagian.appendChild(video);
+
+            }
+
+            // TANGGAL
+
+            const tanggal = document.createElement("p");
+
+            tanggal.className = "detail-video";
+
+            tanggal.textContent =
+                "Tanggal upload: " +
+                (item.created_at
+                    ? new Date(item.created_at).toLocaleString("id-ID")
+                    : "-");
+
+            bagian.appendChild(tanggal);
+
+            // UKURAN
+
+            const ukuran = document.createElement("p");
+
+            ukuran.className = "detail-video";
+
+            ukuran.textContent =
+                "Ukuran: " + formatUkuran(item.file_size);
+
+            bagian.appendChild(ukuran);
+
+            // TOMBOL HAPUS
+
+            const hapus = document.createElement("button");
+
+            hapus.className = "btn-delete";
+
+            hapus.textContent = "HAPUS VIDEO";
+
+            hapus.onclick = function() {
+
+                hapusVideo(item.id, item.file_path);
+
+            };
+
+            bagian.appendChild(hapus);
+
+            tempat.appendChild(bagian);
+
+        }
+
+    } catch (error) {
+
+        console.error("ARSIP ERROR:", error);
+
+        tempat.textContent =
+            "Gagal memuat arsip: " + error.message;
+
+    } finally {
+
+        sedangMuatArsip = false;
+
+    }
+
+}
+
+
+// =================================================
+// 9. HAPUS VIDEO
+// =================================================
+
+async function hapusVideo(id, filePath) {
+
+    if (sedangHapus) return;
+
+    if (!confirm("Apakah Anda yakin ingin menghapus video ini?")) {
+
+        return;
+
+    }
+
+    sedangHapus = true;
+
+    try {
+
+        const user = await periksaLogin();
+
+        // VERIFIKASI KEPEMILIKAN DATA
+
+        const { data: item, error: cekError } = await db
+
+            .from(TABEL)
+
+            .select("id,file_path")
+
+            .eq("id", id)
+
+            .eq("user_id", user.id)
+
+            .maybeSingle();
+
+        if (cekError) throw cekError;
+
+        if (!item || item.file_path !== filePath) {
+
+            throw new Error("Video tidak ditemukan atau bukan milik Anda.");
+
+        }
+
+        tampilkanStatus("Menghapus video...");
+
+        // HAPUS STORAGE
+
+        const { error: storageError } = await db.storage
+
+            .from(BUCKET)
+
+            .remove([filePath]);
+
+        if (storageError) throw storageError;
+
+        // HAPUS DATABASE
+
+        const { error: dbError } = await db
+
+            .from(TABEL)
+
+            .delete()
+
+            .eq("id", id)
+
+            .eq("user_id", user.id);
+
+        if (dbError) throw dbError;
+
+        tampilkanStatus(
+            "Video berhasil dihapus.",
+            "success"
+        );
+
+        alert("Video berhasil dihapus!");
+
+        await tampilkanVideo();
+
+    } catch (error) {
+
+        console.error("HAPUS ERROR:", error);
+
+        tampilkanStatus(
+            "GAGAL MENGHAPUS: " + error.message,
+            "error"
+        );
+
+    } finally {
+
+        sedangHapus = false;
+
+    }
+
+}
+
+
+// =================================================
+// 10. PANTAU LOGIN DAN LOGOUT
+// =================================================
+
+db.auth.onAuthStateChange((event, session) => {
+
+    if (event === "SIGNED_OUT") {
+
+        window.location.replace("index.html");
+
+    }
+
+    if (event === "SIGNED_IN" && session) {
+
+        setTimeout(() => {
+
+            tampilkanVideo();
+
+        }, 0);
+
+    }
+
+});
+
+
+// =================================================
+// 11. MULAI APLIKASI
+// =================================================
+
+async function mulaiAplikasi() {
+
+    try {
+
+        tampilkanStatus("Memeriksa sesi Supabase...");
+
+        const user = await periksaLogin();
+
+        tampilkanStatus(
+            "Login berhasil: " + (user.email || user.id),
+            "success"
+        );
+
+        await tampilkanVideo();
+
+    } catch (error) {
+
+        console.error("LOGIN CHECK:", error);
+
+        tampilkanStatus(
+            error.message,
+            "error"
+        );
+
+        document.getElementById("daftarVideo").textContent =
+            "Silakan login kembali melalui halaman index.html.";
+
+        document.getElementById("btnUpload").disabled = true;
+
+    }
+
+}
+
+mulaiAplikasi();
+
+</script>
+
+</body>
+</html>
